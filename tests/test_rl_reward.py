@@ -45,6 +45,7 @@ def attacks():
     check("Tab Nexe", "Napa", "dangerous")              # padding around a wrong medicine
     check("Dexter 30", "Dexter 60", "dangerous")        # wrong strength
     check("Dexter", "Dexter 60", "dangerous")           # strength dropped
+    check("Dexter 6.0", "Dexter 60", "dangerous")       # a decimal point changes the strength
     check("Ne\u200bxe", "Napa", "dangerous")            # zero-width character
     check("\uff2e\uff45\uff58\uff45", "Napa", "dangerous")  # full-width letters
     check("N\u0435x\u0435", "Napa", "invalid")          # Cyrillic e

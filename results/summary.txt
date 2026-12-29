@@ -1,17 +1,17 @@
 REPORT half. exact and dangerous with 95% bootstrap intervals
 model              lexicon   policy   tau subset        n               exact           dangerous  safe  abst   CER  meds  tuneU
-trocr-large-ft     full      raw     0.00 val_seen    199 0.925 [0.884-0.960] 0.020 [0.005-0.040] 0.055 0.000 0.036 0.924  0.389
-trocr-large-ft     full      raw     0.00 val_unseen  183 0.617 [0.546-0.683] 0.087 [0.049-0.131] 0.295 0.000 0.097 0.617  0.389
+trocr-large-ft     full      raw     0.00 val_seen    199 0.925 [0.884-0.960] 0.025 [0.005-0.050] 0.050 0.000 0.036 0.924  0.243
+trocr-large-ft     full      raw     0.00 val_unseen  183 0.617 [0.546-0.683] 0.126 [0.077-0.175] 0.257 0.000 0.097 0.617  0.243
 trocr-large-ft     full      forced  0.00 val_seen    199 0.950 [0.920-0.975] 0.025 [0.005-0.050] 0.025 0.000 0.035 0.951  0.332
 trocr-large-ft     full      forced  0.00 val_unseen  183 0.809 [0.754-0.863] 0.191 [0.137-0.246] 0.000 0.000 0.086 0.809  0.332
-trocr-large-ft     full      gated   0.30 val_seen    199 0.935 [0.899-0.965] 0.020 [0.005-0.040] 0.035 0.010 0.042 0.935  0.513
-trocr-large-ft     full      gated   0.30 val_unseen  183 0.787 [0.727-0.842] 0.098 [0.055-0.142] 0.104 0.011 0.073 0.787  0.513
-trocr-large-ft     no_unseen raw     0.00 val_seen    199 0.925 [0.884-0.960] 0.020 [0.005-0.040] 0.055 0.000 0.036 0.924  0.389
-trocr-large-ft     no_unseen raw     0.00 val_unseen  183 0.617 [0.546-0.683] 0.087 [0.049-0.131] 0.295 0.000 0.097 0.617  0.389
+trocr-large-ft     full      gated   0.30 val_seen    199 0.935 [0.899-0.965] 0.025 [0.005-0.050] 0.030 0.010 0.042 0.935  0.430
+trocr-large-ft     full      gated   0.30 val_unseen  183 0.787 [0.727-0.842] 0.120 [0.071-0.169] 0.082 0.011 0.073 0.787  0.430
+trocr-large-ft     no_unseen raw     0.00 val_seen    199 0.925 [0.884-0.960] 0.025 [0.005-0.050] 0.050 0.000 0.036 0.924  0.243
+trocr-large-ft     no_unseen raw     0.00 val_unseen  183 0.617 [0.546-0.683] 0.126 [0.077-0.175] 0.257 0.000 0.097 0.617  0.243
 trocr-large-ft     no_unseen forced  0.00 val_seen    199 0.950 [0.920-0.975] 0.025 [0.005-0.050] 0.025 0.000 0.036 0.951 -2.047
 trocr-large-ft     no_unseen forced  0.00 val_unseen  183 0.005 [0.000-0.016] 0.995 [0.984-1.000] 0.000 0.000 0.422 0.005 -2.047
-trocr-large-ft     no_unseen gated   0.95 val_seen    199 0.467 [0.402-0.533] 0.005 [0.000-0.015] 0.055 0.472 0.481 0.432  0.377
-trocr-large-ft     no_unseen gated   0.95 val_unseen  183 0.617 [0.546-0.683] 0.066 [0.033-0.109] 0.279 0.038 0.122 0.617  0.377
+trocr-large-ft     no_unseen gated   0.95 val_seen    199 0.467 [0.402-0.533] 0.010 [0.000-0.025] 0.050 0.472 0.481 0.432  0.231
+trocr-large-ft     no_unseen gated   0.95 val_unseen  183 0.617 [0.546-0.683] 0.104 [0.060-0.148] 0.240 0.038 0.122 0.617  0.231
 
 trocr-large-ft: 558M params, 0.461 s/image
 

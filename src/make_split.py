@@ -13,19 +13,16 @@ import re
 import sys
 from pathlib import Path
 
+from rx_common import key
+
 data = Path(sys.argv[1] if len(sys.argv) > 1 else "data")
 N_UNSEEN, N_SEEN, SEED = 300, 400, 42
 NOT_MEDICINES = {"tablet", "injection", "diet"}  # never held out as "unseen medicines"
 
 
-def key(text):
-    """Name used for grouping: case, spaces, hyphens and dots ignored; digits kept."""
-    return re.sub(r"[^a-z0-9]", "", text.lower())
-
-
 def base_key(text):
     """Grouping key without strength, so 'Dexter' and 'Dexter 60' move together."""
-    return re.sub(r"\d+(mg|ml|mcg|g)?$", "", key(text)) or key(text)
+    return re.sub(r"\d+(\.\d+)?(mg|ml|mcg|g)?$", "", key(text)) or key(text)
 
 
 with open(data / "Train_Label.csv", encoding="utf-8-sig", newline="") as f:

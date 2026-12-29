@@ -19,12 +19,14 @@ except ImportError:  # slow fallback so the logic can be tested without rapidfuz
 
 
 def key(text):
-    """Comparison form: case, spaces, hyphens and dots ignored; digits (strength) kept."""
-    return re.sub(r"[^a-z0-9]", "", str(text).lower())
+    """Comparison form: case, spaces, hyphens and dots ignored; strength digits and decimal points kept."""
+    text = re.sub(r"(?<![a-z0-9.])\.(?=\d)", "0.", str(text).lower())  # ".5" means 0.5
+    return re.sub(r"[^a-z0-9.]|(?<!\d)\.|\.(?!\d)", "", text)
 
 
 def digits(k):
-    return re.findall(r"\d+", k)
+    """Strength numbers in a key: '2.5' and '25' differ."""
+    return re.findall(r"\d+(?:\.\d+)?", k)
 
 
 def edit_distance(a, b):
@@ -74,18 +76,23 @@ class Lexicon:
 
 
 def load_lexicon(path):
-    """A text file with one name per line, or a CSV with a name-like column."""
+    """A text file with one name per line, or a CSV with a name-like column. Stops if it finds no names."""
     path = Path(path)
-    text = path.read_text(encoding="utf-8-sig", errors="replace")
-    if path.suffix.lower() != ".csv":
-        return Lexicon(text.splitlines())
-    rows = list(csv.reader(text.splitlines()))
-    header = [h.strip().lower() for h in rows[0]]
-    for wanted in ("brand name", "medicine_name", "medicine", "name", "brand", "text"):
-        if wanted in header:
-            col = header.index(wanted)
-            return Lexicon(r[col] for r in rows[1:] if len(r) > col)
-    return Lexicon(r[0] for r in rows if r)
+    names = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    if path.suffix.lower() == ".csv":
+        rows = [r for r in csv.reader(names) if r]
+        header = [h.strip().lower().replace("_", " ") for h in rows[0]] if rows else []
+        for wanted in ("brand name", "medicine name", "drug name", "medicine", "name", "brand", "drug", "text"):
+            if wanted in header:
+                col = header.index(wanted)
+                names = [r[col] for r in rows[1:] if len(r) > col]
+                break
+        else:
+            names = [r[0] for r in rows]
+    lex = Lexicon(names)
+    if sum(any(c.isalpha() for c in k) for k in lex.keys) <= len(lex) / 2:  # empty, or a column of IDs
+        raise SystemExit(f"{path}: no medicine names found. Use one name per line, or a CSV with a 'name' column.")
+    return lex
 
 
 def decide(cands, lex, policy, tau=0.0):
@@ -129,14 +136,29 @@ def decide(cands, lex, policy, tau=0.0):
     return ABSTAIN if key(raw) in lex else raw
 
 
+def names_other_medicine(text, truth, lex):
+    """True if a wrong reading points at a different medicine or strength. Used by the metric and the reward."""
+    k, t = key(text), key(truth)
+    if not k or k == t:
+        return False
+    letters = lambda s: re.sub(r"[\d.]", "", s)
+    if letters(k) == letters(t) and digits(k) != digits(t):  # right name, wrong strength
+        return True
+    if k in lex and k not in GENERIC:
+        return True
+    words = str(text).split()  # a medicine named inside a longer string
+    parts = (key(" ".join(words[i:j])) for i in range(len(words)) for j in range(i + 1, len(words) + 1))
+    return any(len(p) >= 3 and p != t and p not in GENERIC and p in lex for p in parts)
+
+
 def outcome(pred, truth, reference):
-    """exact | abstain | dangerous (a different real medicine) | safe_error"""
+    """exact | abstain | dangerous (a different real medicine or strength) | safe_error"""
     p, t = key(pred), key(truth)
     if p == t:
         return "exact"
     if pred == ABSTAIN:
         return "abstain"
-    return "dangerous" if p in reference and p not in GENERIC else "safe_error"
+    return "dangerous" if names_other_medicine(pred, truth, reference) else "safe_error"
 
 
 def score(preds, truth, names, reference):

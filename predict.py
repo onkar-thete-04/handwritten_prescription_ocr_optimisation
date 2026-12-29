@@ -19,6 +19,8 @@ def model_dir(arg):
     local = Path(arg) if arg else Path(__file__).resolve().parent / "model"
     if (local / "model_config.json").exists():
         return local
+    if arg:  # never swap a mistyped folder for the published model
+        raise SystemExit(f"no model_config.json in {arg}")
     repo = os.environ.get("RX_MODEL_REPO") or DEFAULT_REPO
     from huggingface_hub import snapshot_download
     return Path(snapshot_download(repo, revision=DEFAULT_REVISION if repo == DEFAULT_REPO else None))

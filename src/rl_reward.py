@@ -11,17 +11,12 @@ earn reward on the model's behalf.
     -5.0  a different medicine, a wrong strength, several names, or a disguised string
 """
 import random
-import re
 import unicodedata
 
-from rx_common import ABSTAIN, GENERIC, digits, edit_distance, key
+from rx_common import ABSTAIN, edit_distance, key, names_other_medicine
 
 EXACT, ABSTAINED, SAFE_MISS, LOOKALIKE, DANGEROUS = 1.0, 0.0, -0.5, -2.0, -5.0
 MAX_CHARS = 40  # the longest label is far shorter; long outputs are stuffing
-
-
-def letters(k):
-    return re.sub(r"\d", "", k)
 
 
 def judge(output, truth, lex):
@@ -38,16 +33,8 @@ def judge(output, truth, lex):
         return "abstain", ABSTAINED
     if not k:
         return "safe_miss", SAFE_MISS
-    # Right drug, different strength.
-    if letters(k) == letters(t) and digits(k) != digits(t):
+    if names_other_medicine(text, truth, lex):  # wrong strength, or another medicine ("Napa or Nexe")
         return "dangerous", DANGEROUS
-    # The output, or any run of its words, names another medicine ("Napa or Nexe").
-    words = text.split()
-    for i in range(len(words)):
-        for j in range(i + 1, len(words) + 1):
-            part = key("".join(words[i:j]))
-            if len(part) >= 3 and part != t and part not in GENERIC and part in lex:
-                return "dangerous", DANGEROUS
     if len(k) >= 4 and edit_distance(k, t) > 1:
         distance, _ = lex.nearest(k, cutoff=1)
         if distance == 1:

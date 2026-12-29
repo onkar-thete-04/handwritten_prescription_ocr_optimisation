@@ -6,7 +6,7 @@
 | Tab. Epitra | Tab. Epetra | Tab. Epitra | Correct | no |
 | Norium | Nonum | Nonum | Different medicine | no |
 | ostalal Cex | ostocalax | ostocal | Different medicine | no |
-| Nexum Mups | Serum Mups | Seruh Mups | Different medicine | no |
-| Tab. Neobean | Tab. Serbia | Tab. Serbia | Misspelled | no |
+| Tab. Neobean | Tab. Serbia | Tab. Serbia | Different medicine | no |
 | Allcaron | Alcanon | Alcanon | Misspelled | no |
+| Learxir | Leonxit | Leonxit | Misspelled | no |
 | lecor | Lelox | UNREADABLE | Unreadable | no |

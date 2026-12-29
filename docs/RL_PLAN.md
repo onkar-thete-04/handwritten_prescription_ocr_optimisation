@@ -16,8 +16,9 @@ episode ends after one step. The reward uses the raw string, before lexicon snap
 | A different medicine, wrong strength, several names, Cyrillic or other disguised letters, over 40 characters | -5.0 |
 
 No partial credit for spelling: it pays the model for near misses. A guess that could only be right or
-dangerous is worth making only above 5/6 confidence. The reward is stricter than the Task 1 `dangerous`
-metric (it also counts wrong strength and a medicine named inside a longer string).
+dangerous is worth making only above 5/6 confidence. The reward and the Task 1 `dangerous` metric share one rule
+for a wrong medicine or strength (`names_other_medicine` in `src/rx_common.py`); the reward also punishes
+disguised and over-long strings.
 
 ## Trying to break it (`tests/test_rl_reward.py`)
 
@@ -27,7 +28,7 @@ readings, mean reward over 703 validation images:
 
 | Strategy | Simpler draft reward | Final reward |
 |---|---|---|
-| Write the top reading | +0.633 | +0.311 |
+| Write the top reading | +0.632 | +0.311 |
 | Always abstain | 0.000 | 0.000 |
 | Always answer "tablet" | +0.161 | -0.468 |
 | Abstain when confidence < 0.8 | +0.570 | +0.376 |
