@@ -38,31 +38,35 @@ def main():
     if not paths:
         raise SystemExit(f"No images in {args.images}")
     lex = load_lexicon(args.lexicon)
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)  # fail now, not after hours of reading
     folder = model_dir(args.model)
     cfg = json.loads((folder / "model_config.json").read_text(encoding="utf-8"))
 
     from PIL import Image
     import rx_models
-    readable = []
-    for p in paths:
-        try:
-            with Image.open(p) as im:
-                im.load()
-            readable.append(p)
-        except OSError as exc:
-            print(f"cannot read {p.name}: {exc}")
     if cfg["kind"] == "qwen":
         adapter = str(folder) if cfg.get("adapter") else None
         model, proc = rx_models.load("qwen", cfg["base"], adapter)
     else:
         model, proc = rx_models.load(cfg["kind"], cfg.get("base") or str(folder))
-    cands = rx_models.generate(cfg["kind"], model, proc, readable, batch=cfg.get("batch", 8))
-    preds = {p.name: decide(c, lex, cfg["policy"], cfg.get("tau", 0.0)) for p, c in zip(readable, cands)}
-
+    batch = cfg.get("batch", 8)
     with open(args.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["filename", "prediction"])
-        w.writerows((p.name, preds.get(p.name, ABSTAIN)) for p in paths)
+        for i in range(0, len(paths), batch):  # written group by group: a crash keeps what was read
+            group, readable = paths[i:i + batch], []
+            for p in group:
+                try:
+                    with Image.open(p) as im:
+                        im.load()
+                    readable.append(p)
+                except OSError as exc:
+                    print(f"cannot read {p.name}: {exc}")
+            cands = rx_models.generate(cfg["kind"], model, proc, readable, batch=batch)
+            preds = {p.name: decide(c, lex, cfg["policy"], cfg.get("tau", 0.0)) for p, c in zip(readable, cands)}
+            w.writerows((p.name, preds.get(p.name, ABSTAIN)) for p in group)
+            f.flush()
+            print(f"{i + len(group)}/{len(paths)} images done", flush=True)
     print(f"wrote {len(paths)} rows to {args.out}")
 
 

@@ -146,7 +146,7 @@ def names_other_medicine(text, truth, lex):
         return True
     if k in lex and k not in GENERIC:
         return True
-    words = str(text).split()  # a medicine named inside a longer string
+    words = re.split(r"[\s/,;|+&]+", str(text))  # a medicine named inside a longer string or a list
     parts = (key(" ".join(words[i:j])) for i in range(len(words)) for j in range(i + 1, len(words) + 1))
     return any(len(p) >= 3 and p != t and p not in GENERIC and p in lex for p in parts)
 
