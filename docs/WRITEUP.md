@@ -122,8 +122,8 @@ in transformers 4.57.6 they are shifted twice, so the model learns to skip a cha
 **Why it would likely fail.** Nothing raises an error, and the loss falls smoothly (10.1 to 0.21 in our run).
 The fault sits between two
 reasonable-looking pieces, one inside a library. The tempting moves (learning rate,
-epochs, augmentation) look like progress. The first version of this project's pipeline, written with an AI
-coding assistant, had this bug: trained on 32 images, it read 9% of 32 held-out images exactly, against 44%
+epochs, augmentation) look like progress. The first version of this project's pipeline
+had this bug: trained on 32 images, it read 9% of 32 held-out images exactly, against 44%
 once fixed ([log](task3/label_shift_log.txt)). The task is
 not packaged yet, so its failure rate is unmeasured.
 
