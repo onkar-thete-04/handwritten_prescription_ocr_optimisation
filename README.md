@@ -13,7 +13,9 @@ pip install -r requirements.txt
 python predict.py --images <DIR> --lexicon <FILE> --out preds.csv
 ```
 
-`--lexicon` is a text file with one medicine name per line. The output has columns `filename,prediction`;
+`--lexicon` is a text file with one medicine name per line, or a CSV with a column headed `name`,
+`medicine name` or `brand name` (otherwise the first column is used). The program stops if it finds no names.
+The output has columns `filename,prediction`;
 `UNREADABLE` means the system declined to name a medicine. The first run downloads the model (2.2 GB) from
 [Hugging Face](https://huggingface.co/OnkarThete/trocr-large-rx).
 
@@ -114,6 +116,7 @@ list already recovers most of what RL could learn. No RL training was run. See
 - **The numbers are probably optimistic.** The data has no writer information, so one person's handwriting may
   appear in both training and validation.
 - **Small samples.** The different-medicine rates rest on 5 and 22 images.
+- **Comma decimals are misread.** `2,5` is compared as `25`, so write strengths in the list with a dot (`2.5`).
 - **One name at a time.** It does not find names on a full prescription page.
 - **Speed.** About 0.5 seconds per image on a Kaggle T4 GPU. CPU use works but is much slower.
 
