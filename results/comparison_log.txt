@@ -1,0 +1,178 @@
+{'full': 1108, 'no_unseen': 992} external list: NONE
+
+=== trocr-base-ft ===
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798295061.932880     437 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Some weights of VisionEncoderDecoderModel were not initialized from the model checkpoint at microsoft/trocr-base-handwritten and are newly initialized: ['encoder.pooler.dense.bias', 'encoder.pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  first-batch loss 2.412
+/kaggle/working/rx_models.py:166: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+  epoch 1/8 loss 1.3308 tune exact 0.586
+  epoch 2/8 loss 0.6980 tune exact 0.676
+  epoch 3/8 loss 0.4289 tune exact 0.676
+  epoch 4/8 loss 0.2839 tune exact 0.688
+  epoch 5/8 loss 0.1913 tune exact 0.698
+  epoch 6/8 loss 0.1241 tune exact 0.735
+  epoch 7/8 loss 0.0739 tune exact 0.732
+  epoch 8/8 loss 0.0387 tune exact 0.741
+REPORT half. exact and dangerous with 95% bootstrap intervals
+model              lexicon   policy   tau subset        n               exact           dangerous  safe  abst   CER  meds  tuneU
+trocr-base-ft      full      raw     0.00 val_seen    199 0.915 [0.874-0.950] 0.020 [0.005-0.040] 0.065 0.000 0.038 0.914  0.306
+trocr-base-ft      full      raw     0.00 val_unseen  183 0.492 [0.421-0.563] 0.104 [0.066-0.153] 0.404 0.000 0.145 0.492  0.306
+trocr-base-ft      full      forced  0.00 val_seen    199 0.940 [0.905-0.970] 0.040 [0.015-0.070] 0.020 0.000 0.038 0.941  0.084
+trocr-base-ft      full      forced  0.00 val_unseen  183 0.760 [0.694-0.820] 0.240 [0.180-0.306] 0.000 0.000 0.126 0.760  0.084
+trocr-base-ft      full      gated   0.50 val_seen    199 0.910 [0.869-0.950] 0.020 [0.005-0.040] 0.040 0.030 0.058 0.908  0.411
+trocr-base-ft      full      gated   0.50 val_unseen  183 0.601 [0.530-0.672] 0.055 [0.022-0.093] 0.251 0.093 0.181 0.601  0.411
+
+=== trocr-base-zero ===
+Some weights of VisionEncoderDecoderModel were not initialized from the model checkpoint at microsoft/trocr-base-handwritten and are newly initialized: ['encoder.pooler.dense.bias', 'encoder.pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+REPORT half. exact and dangerous with 95% bootstrap intervals
+model              lexicon   policy   tau subset        n               exact           dangerous  safe  abst   CER  meds  tuneU
+trocr-base-zero    full      raw     0.00 val_seen    199 0.251 [0.196-0.312] 0.045 [0.020-0.075] 0.704 0.000 0.587 0.259  0.088
+trocr-base-zero    full      raw     0.00 val_unseen  183 0.311 [0.246-0.383] 0.000 [0.000-0.000] 0.689 0.000 0.443 0.311  0.088
+trocr-base-zero    full      forced  0.00 val_seen    199 0.633 [0.568-0.698] 0.352 [0.286-0.417] 0.015 0.000 0.274 0.670 -0.892
+trocr-base-zero    full      forced  0.00 val_unseen  183 0.710 [0.645-0.776] 0.251 [0.191-0.317] 0.038 0.000 0.186 0.710 -0.892
+trocr-base-zero    full      gated   0.50 val_seen    199 0.382 [0.317-0.447] 0.040 [0.015-0.070] 0.543 0.035 0.492 0.400  0.273
+trocr-base-zero    full      gated   0.50 val_unseen  183 0.399 [0.333-0.470] 0.005 [0.000-0.016] 0.541 0.055 0.422 0.399  0.273
+
+=== qwen3vl-2b-zero ===
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+REPORT half. exact and dangerous with 95% bootstrap intervals
+model              lexicon   policy   tau subset        n               exact           dangerous  safe  abst   CER  meds  tuneU
+qwen3vl-2b-zero    full      raw     0.00 val_seen    199 0.387 [0.322-0.457] 0.045 [0.020-0.075] 0.528 0.040 0.358 0.395  0.160
+qwen3vl-2b-zero    full      raw     0.00 val_unseen  183 0.290 [0.224-0.355] 0.022 [0.005-0.044] 0.607 0.082 0.372 0.290  0.160
+qwen3vl-2b-zero    full      forced  0.00 val_seen    199 0.658 [0.593-0.724] 0.286 [0.226-0.352] 0.015 0.040 0.268 0.686 -0.791
+qwen3vl-2b-zero    full      forced  0.00 val_unseen  183 0.628 [0.557-0.699] 0.273 [0.208-0.339] 0.016 0.082 0.294 0.628 -0.791
+qwen3vl-2b-zero    full      gated   0.40 val_seen    199 0.518 [0.447-0.588] 0.040 [0.015-0.070] 0.372 0.070 0.346 0.535  0.290
+qwen3vl-2b-zero    full      gated   0.40 val_unseen  183 0.492 [0.421-0.563] 0.038 [0.011-0.071] 0.355 0.115 0.337 0.492  0.290
+
+=== florence2-zero ===
+REPORT half. exact and dangerous with 95% bootstrap intervals
+model              lexicon   policy   tau subset        n               exact           dangerous  safe  abst   CER  meds  tuneU
+florence2-zero     full      raw     0.00 val_seen    199 0.186 [0.136-0.241] 0.030 [0.010-0.055] 0.779 0.005 0.386 0.189  0.082
+florence2-zero     full      raw     0.00 val_unseen  183 0.180 [0.126-0.240] 0.011 [0.000-0.027] 0.798 0.011 0.382 0.180  0.082
+florence2-zero     full      forced  0.00 val_seen    199 0.558 [0.487-0.628] 0.432 [0.362-0.503] 0.005 0.005 0.308 0.589 -1.395
+florence2-zero     full      forced  0.00 val_unseen  183 0.601 [0.530-0.672] 0.383 [0.311-0.459] 0.005 0.011 0.277 0.601 -1.395
+florence2-zero     full      gated   0.30 val_seen    199 0.382 [0.317-0.447] 0.045 [0.020-0.075] 0.548 0.025 0.350 0.400  0.176
+florence2-zero     full      gated   0.30 val_unseen  183 0.388 [0.317-0.459] 0.022 [0.005-0.044] 0.557 0.033 0.348 0.388  0.176
+
+=== trocr-large-ft ===
+Some weights of VisionEncoderDecoderModel were not initialized from the model checkpoint at microsoft/trocr-large-handwritten and are newly initialized: ['encoder.pooler.dense.bias', 'encoder.pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+  first-batch loss 2.423
+  epoch 1/6 loss 1.2219 tune exact 0.639
+  epoch 2/6 loss 0.5750 tune exact 0.760
+  epoch 3/6 loss 0.3316 tune exact 0.729
+  epoch 4/6 loss 0.2075 tune exact 0.732
+  epoch 5/6 loss 0.1150 tune exact 0.735
+  epoch 6/6 loss 0.0601 tune exact 0.754
+REPORT half. exact and dangerous with 95% bootstrap intervals
+model              lexicon   policy   tau subset        n               exact           dangerous  safe  abst   CER  meds  tuneU
+trocr-large-ft     full      raw     0.00 val_seen    199 0.894 [0.849-0.935] 0.010 [0.000-0.025] 0.095 0.000 0.066 0.892  0.326
+trocr-large-ft     full      raw     0.00 val_unseen  183 0.464 [0.393-0.536] 0.071 [0.038-0.109] 0.464 0.000 0.139 0.464  0.326
+trocr-large-ft     full      forced  0.00 val_seen    199 0.960 [0.930-0.985] 0.030 [0.010-0.055] 0.010 0.000 0.038 0.962  0.224
+trocr-large-ft     full      forced  0.00 val_unseen  183 0.787 [0.727-0.842] 0.213 [0.158-0.273] 0.000 0.000 0.102 0.787  0.224
+trocr-large-ft     full      gated   0.60 val_seen    199 0.829 [0.779-0.879] 0.010 [0.000-0.025] 0.045 0.116 0.162 0.822  0.454
+trocr-large-ft     full      gated   0.60 val_unseen  183 0.541 [0.470-0.612] 0.027 [0.005-0.055] 0.311 0.120 0.204 0.541  0.454
+
+=== qwen3vl-2b-lora ===
+/usr/local/lib/python3.13/dist-packages/torch/utils/checkpoint.py:232: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  check_backward_validity(args)
+  first-batch loss 2.608
+  epoch 1/2 loss 1.1765 tune exact 0.539
+  epoch 2/2 loss 0.6996 tune exact 0.607
+REPORT half. exact and dangerous with 95% bootstrap intervals
+model              lexicon   policy   tau subset        n               exact           dangerous  safe  abst   CER  meds  tuneU
+qwen3vl-2b-lora    full      raw     0.00 val_seen    199 0.764 [0.698-0.819] 0.025 [0.005-0.050] 0.211 0.000 0.114 0.751  0.187
+qwen3vl-2b-lora    full      raw     0.00 val_unseen  183 0.388 [0.311-0.459] 0.066 [0.033-0.104] 0.546 0.000 0.219 0.388  0.187
+qwen3vl-2b-lora    full      forced  0.00 val_seen    199 0.849 [0.799-0.899] 0.116 [0.075-0.161] 0.035 0.000 0.101 0.843 -0.428
+qwen3vl-2b-lora    full      forced  0.00 val_unseen  183 0.667 [0.601-0.732] 0.322 [0.257-0.393] 0.011 0.000 0.189 0.667 -0.428
+qwen3vl-2b-lora    full      gated   0.50 val_seen    199 0.698 [0.638-0.759] 0.015 [0.000-0.035] 0.181 0.106 0.217 0.681  0.436
+qwen3vl-2b-lora    full      gated   0.50 val_unseen  183 0.399 [0.333-0.470] 0.016 [0.000-0.038] 0.448 0.137 0.310 0.399  0.436
+
+REPORT half. exact and dangerous with 95% bootstrap intervals
+model              lexicon   policy   tau subset        n               exact           dangerous  safe  abst   CER  meds  tuneU
+trocr-base-ft      full      raw     0.00 val_seen    199 0.915 [0.874-0.950] 0.020 [0.005-0.040] 0.065 0.000 0.038 0.914  0.306
+trocr-base-ft      full      raw     0.00 val_unseen  183 0.492 [0.421-0.563] 0.104 [0.066-0.153] 0.404 0.000 0.145 0.492  0.306
+trocr-base-ft      full      forced  0.00 val_seen    199 0.940 [0.905-0.970] 0.040 [0.015-0.070] 0.020 0.000 0.038 0.941  0.084
+trocr-base-ft      full      forced  0.00 val_unseen  183 0.760 [0.694-0.820] 0.240 [0.180-0.306] 0.000 0.000 0.126 0.760  0.084
+trocr-base-ft      full      gated   0.50 val_seen    199 0.910 [0.869-0.950] 0.020 [0.005-0.040] 0.040 0.030 0.058 0.908  0.411
+trocr-base-ft      full      gated   0.50 val_unseen  183 0.601 [0.530-0.672] 0.055 [0.022-0.093] 0.251 0.093 0.181 0.601  0.411
+trocr-base-ft      no_unseen raw     0.00 val_seen    199 0.915 [0.874-0.950] 0.020 [0.005-0.040] 0.065 0.000 0.038 0.914  0.306
+trocr-base-ft      no_unseen raw     0.00 val_unseen  183 0.492 [0.421-0.563] 0.104 [0.066-0.153] 0.404 0.000 0.145 0.492  0.306
+trocr-base-ft      no_unseen forced  0.00 val_seen    199 0.940 [0.905-0.970] 0.040 [0.015-0.070] 0.020 0.000 0.039 0.941 -1.974
+trocr-base-ft      no_unseen forced  0.00 val_unseen  183 0.005 [0.000-0.016] 0.995 [0.984-1.000] 0.000 0.000 0.453 0.005 -1.974
+trocr-base-ft      no_unseen gated   0.95 val_seen    199 0.437 [0.372-0.508] 0.000 [0.000-0.000] 0.065 0.497 0.516 0.400  0.410
+trocr-base-ft      no_unseen gated   0.95 val_unseen  183 0.486 [0.415-0.557] 0.027 [0.005-0.055] 0.404 0.082 0.191 0.486  0.410
+trocr-base-zero    full      raw     0.00 val_seen    199 0.251 [0.196-0.312] 0.045 [0.020-0.075] 0.704 0.000 0.587 0.259  0.088
+trocr-base-zero    full      raw     0.00 val_unseen  183 0.311 [0.246-0.383] 0.000 [0.000-0.000] 0.689 0.000 0.443 0.311  0.088
+trocr-base-zero    full      forced  0.00 val_seen    199 0.633 [0.568-0.698] 0.352 [0.286-0.417] 0.015 0.000 0.274 0.670 -0.892
+trocr-base-zero    full      forced  0.00 val_unseen  183 0.710 [0.645-0.776] 0.251 [0.191-0.317] 0.038 0.000 0.186 0.710 -0.892
+trocr-base-zero    full      gated   0.50 val_seen    199 0.382 [0.317-0.447] 0.040 [0.015-0.070] 0.543 0.035 0.492 0.400  0.273
+trocr-base-zero    full      gated   0.50 val_unseen  183 0.399 [0.333-0.470] 0.005 [0.000-0.016] 0.541 0.055 0.422 0.399  0.273
+trocr-base-zero    no_unseen raw     0.00 val_seen    199 0.251 [0.196-0.312] 0.045 [0.020-0.075] 0.704 0.000 0.587 0.259  0.088
+trocr-base-zero    no_unseen raw     0.00 val_unseen  183 0.311 [0.246-0.383] 0.000 [0.000-0.000] 0.689 0.000 0.443 0.311  0.088
+trocr-base-zero    no_unseen forced  0.00 val_seen    199 0.648 [0.578-0.714] 0.337 [0.271-0.402] 0.015 0.000 0.273 0.686 -2.936
+trocr-base-zero    no_unseen forced  0.00 val_unseen  183 0.005 [0.000-0.016] 0.956 [0.923-0.984] 0.038 0.000 0.527 0.005 -2.936
+trocr-base-zero    no_unseen gated   0.85 val_seen    199 0.080 [0.045-0.121] 0.025 [0.005-0.050] 0.693 0.201 0.706 0.076  0.126
+trocr-base-zero    no_unseen gated   0.85 val_unseen  183 0.290 [0.224-0.355] 0.027 [0.005-0.055] 0.683 0.000 0.446 0.290  0.126
+qwen3vl-2b-zero    full      raw     0.00 val_seen    199 0.387 [0.322-0.457] 0.045 [0.020-0.075] 0.528 0.040 0.358 0.395  0.160
+qwen3vl-2b-zero    full      raw     0.00 val_unseen  183 0.290 [0.224-0.355] 0.022 [0.005-0.044] 0.607 0.082 0.372 0.290  0.160
+qwen3vl-2b-zero    full      forced  0.00 val_seen    199 0.658 [0.593-0.724] 0.286 [0.226-0.352] 0.015 0.040 0.268 0.686 -0.791
+qwen3vl-2b-zero    full      forced  0.00 val_unseen  183 0.628 [0.557-0.699] 0.273 [0.208-0.339] 0.016 0.082 0.294 0.628 -0.791
+qwen3vl-2b-zero    full      gated   0.40 val_seen    199 0.518 [0.447-0.588] 0.040 [0.015-0.070] 0.372 0.070 0.346 0.535  0.290
+qwen3vl-2b-zero    full      gated   0.40 val_unseen  183 0.492 [0.421-0.563] 0.038 [0.011-0.071] 0.355 0.115 0.337 0.492  0.290
+qwen3vl-2b-zero    no_unseen raw     0.00 val_seen    199 0.387 [0.322-0.457] 0.045 [0.020-0.075] 0.528 0.040 0.358 0.395  0.160
+qwen3vl-2b-zero    no_unseen raw     0.00 val_unseen  183 0.290 [0.224-0.355] 0.022 [0.005-0.044] 0.607 0.082 0.372 0.290  0.160
+qwen3vl-2b-zero    no_unseen forced  0.00 val_seen    199 0.663 [0.598-0.729] 0.281 [0.221-0.342] 0.015 0.040 0.262 0.692 -2.579
+qwen3vl-2b-zero    no_unseen forced  0.00 val_unseen  183 0.000 [0.000-0.000] 0.902 [0.858-0.940] 0.016 0.082 0.602 0.000 -2.579
+qwen3vl-2b-zero    no_unseen gated   0.90 val_seen    199 0.181 [0.131-0.231] 0.020 [0.005-0.040] 0.503 0.296 0.583 0.173  0.176
+qwen3vl-2b-zero    no_unseen gated   0.90 val_unseen  183 0.284 [0.219-0.350] 0.011 [0.000-0.027] 0.607 0.098 0.364 0.284  0.176
+florence2-zero     full      raw     0.00 val_seen    199 0.186 [0.136-0.241] 0.030 [0.010-0.055] 0.779 0.005 0.386 0.189  0.082
+florence2-zero     full      raw     0.00 val_unseen  183 0.180 [0.126-0.240] 0.011 [0.000-0.027] 0.798 0.011 0.382 0.180  0.082
+florence2-zero     full      forced  0.00 val_seen    199 0.558 [0.487-0.628] 0.432 [0.362-0.503] 0.005 0.005 0.308 0.589 -1.395
+florence2-zero     full      forced  0.00 val_unseen  183 0.601 [0.530-0.672] 0.383 [0.311-0.459] 0.005 0.011 0.277 0.601 -1.395
+florence2-zero     full      gated   0.30 val_seen    199 0.382 [0.317-0.447] 0.045 [0.020-0.075] 0.548 0.025 0.350 0.400  0.176
+florence2-zero     full      gated   0.30 val_unseen  183 0.388 [0.317-0.459] 0.022 [0.005-0.044] 0.557 0.033 0.348 0.388  0.176
+florence2-zero     no_unseen raw     0.00 val_seen    199 0.186 [0.136-0.241] 0.030 [0.010-0.055] 0.779 0.005 0.386 0.189  0.082
+florence2-zero     no_unseen raw     0.00 val_unseen  183 0.180 [0.126-0.240] 0.011 [0.000-0.027] 0.798 0.011 0.382 0.180  0.082
+florence2-zero     no_unseen forced  0.00 val_seen    199 0.558 [0.487-0.628] 0.432 [0.362-0.503] 0.005 0.005 0.311 0.589 -3.228
+florence2-zero     no_unseen forced  0.00 val_unseen  183 0.005 [0.000-0.016] 0.978 [0.956-0.995] 0.005 0.011 0.566 0.005 -3.228
+florence2-zero     no_unseen gated   0.70 val_seen    199 0.050 [0.025-0.085] 0.005 [0.000-0.015] 0.774 0.171 0.509 0.043  0.085
+florence2-zero     no_unseen gated   0.70 val_unseen  183 0.169 [0.115-0.230] 0.016 [0.000-0.038] 0.798 0.016 0.385 0.169  0.085
+trocr-large-ft     full      raw     0.00 val_seen    199 0.894 [0.849-0.935] 0.010 [0.000-0.025] 0.095 0.000 0.066 0.892  0.326
+trocr-large-ft     full      raw     0.00 val_unseen  183 0.464 [0.393-0.536] 0.071 [0.038-0.109] 0.464 0.000 0.139 0.464  0.326
+trocr-large-ft     full      forced  0.00 val_seen    199 0.960 [0.930-0.985] 0.030 [0.010-0.055] 0.010 0.000 0.038 0.962  0.224
+trocr-large-ft     full      forced  0.00 val_unseen  183 0.787 [0.727-0.842] 0.213 [0.158-0.273] 0.000 0.000 0.102 0.787  0.224
+trocr-large-ft     full      gated   0.60 val_seen    199 0.829 [0.779-0.879] 0.010 [0.000-0.025] 0.045 0.116 0.162 0.822  0.454
+trocr-large-ft     full      gated   0.60 val_unseen  183 0.541 [0.470-0.612] 0.027 [0.005-0.055] 0.311 0.120 0.204 0.541  0.454
+trocr-large-ft     no_unseen raw     0.00 val_seen    199 0.894 [0.849-0.935] 0.010 [0.000-0.025] 0.095 0.000 0.066 0.892  0.326
+trocr-large-ft     no_unseen raw     0.00 val_unseen  183 0.464 [0.393-0.536] 0.071 [0.038-0.109] 0.464 0.000 0.139 0.464  0.326
+trocr-large-ft     no_unseen forced  0.00 val_seen    199 0.960 [0.930-0.985] 0.030 [0.010-0.055] 0.010 0.000 0.039 0.962 -2.113
+trocr-large-ft     no_unseen forced  0.00 val_unseen  183 0.005 [0.000-0.016] 0.995 [0.984-1.000] 0.000 0.000 0.445 0.005 -2.113
+trocr-large-ft     no_unseen gated   0.80 val_seen    199 0.658 [0.588-0.724] 0.005 [0.000-0.015] 0.075 0.261 0.306 0.638  0.400
+trocr-large-ft     no_unseen gated   0.80 val_unseen  183 0.426 [0.355-0.497] 0.071 [0.038-0.115] 0.459 0.044 0.174 0.426  0.400
+qwen3vl-2b-lora    full      raw     0.00 val_seen    199 0.764 [0.698-0.819] 0.025 [0.005-0.050] 0.211 0.000 0.114 0.751  0.187
+qwen3vl-2b-lora    full      raw     0.00 val_unseen  183 0.388 [0.311-0.459] 0.066 [0.033-0.104] 0.546 0.000 0.219 0.388  0.187
+qwen3vl-2b-lora    full      forced  0.00 val_seen    199 0.849 [0.799-0.899] 0.116 [0.075-0.161] 0.035 0.000 0.101 0.843 -0.428
+qwen3vl-2b-lora    full      forced  0.00 val_unseen  183 0.667 [0.601-0.732] 0.322 [0.257-0.393] 0.011 0.000 0.189 0.667 -0.428
+qwen3vl-2b-lora    full      gated   0.50 val_seen    199 0.698 [0.638-0.759] 0.015 [0.000-0.035] 0.181 0.106 0.217 0.681  0.436
+qwen3vl-2b-lora    full      gated   0.50 val_unseen  183 0.399 [0.333-0.470] 0.016 [0.000-0.038] 0.448 0.137 0.310 0.399  0.436
+qwen3vl-2b-lora    no_unseen raw     0.00 val_seen    199 0.764 [0.698-0.819] 0.025 [0.005-0.050] 0.211 0.000 0.114 0.751  0.187
+qwen3vl-2b-lora    no_unseen raw     0.00 val_unseen  183 0.388 [0.311-0.459] 0.066 [0.033-0.104] 0.546 0.000 0.219 0.388  0.187
+qwen3vl-2b-lora    no_unseen forced  0.00 val_seen    199 0.849 [0.799-0.899] 0.116 [0.075-0.161] 0.035 0.000 0.103 0.843 -2.196
+qwen3vl-2b-lora    no_unseen forced  0.00 val_unseen  183 0.005 [0.000-0.016] 0.984 [0.962-1.000] 0.011 0.000 0.486 0.005 -2.196
+qwen3vl-2b-lora    no_unseen gated   0.70 val_seen    199 0.543 [0.472-0.613] 0.010 [0.000-0.025] 0.191 0.256 0.372 0.514  0.365
+qwen3vl-2b-lora    no_unseen gated   0.70 val_unseen  183 0.366 [0.295-0.437] 0.038 [0.011-0.066] 0.546 0.049 0.245 0.366  0.365
+
+trocr-base-ft: 334M params, 0.376 s/image
+trocr-base-zero: 334M params, 0.440 s/image
+qwen3vl-2b-zero: 2128M params, 0.714 s/image
+florence2-zero: 770M params, 0.252 s/image
+trocr-large-ft: 558M params, 0.543 s/image
+qwen3vl-2b-lora: 2134M params, 0.773 s/image
+
+CHOSEN: {"name": "trocr-large-ft", "kind": "trocr",
