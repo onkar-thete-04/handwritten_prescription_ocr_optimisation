@@ -1,0 +1,1 @@
+# handwritten_prescription_ocr_optimisation
