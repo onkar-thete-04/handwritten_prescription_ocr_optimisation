@@ -9,6 +9,7 @@ Usage: python compare_models.py --data DIR [--external medicine.csv] [--only a,b
 """
 import argparse
 import csv
+import hashlib
 import json
 import shutil
 import time
@@ -36,9 +37,15 @@ def read_split():
         return list(csv.DictReader(f))
 
 
-def run_stage(name, kind, source, ft, rows, img_dir, limit):
+def stamp(run):
+    """Settings a saved result or model was made with, as one comparable string."""
+    return json.dumps(run, sort_keys=True)
+
+
+def run_stage(name, kind, source, ft, rows, img_dir, run):
     import torch
     import rx_models
+    limit = run["limit"]
     pick = lambda s, h=None: [r for r in rows if r["split"] in s and (h is None or r["half"] == h)]
     train_rows, val_rows = pick(["train"]), pick(["val_seen", "val_unseen"])
     tune_rows = pick(["val_seen", "val_unseen"], "tune")
@@ -50,9 +57,11 @@ def run_stage(name, kind, source, ft, rows, img_dir, limit):
     if ft:
         save = Path("models") / name
         start = time.time()
-        if not (save / "DONE").exists():
+        done = save / "DONE"
+        if not (done.exists() and done.read_text() == stamp(run)):
+            done.unlink(missing_ok=True)
             rx_models.train(kind, source, items(train_rows), items(tune_rows), save, **ft)
-            (save / "DONE").write_text("ok")
+            done.write_text(stamp(run))
         meta["train_minutes"] = (time.time() - start) / 60
         if kind == "qwen":
             adapter = str(save)
@@ -113,12 +122,16 @@ def export_winner(table, results):
     """Copy the chosen model to ./model with the settings predict.py needs."""
     best = max((r for r in table if r["lexicon"] == "full"), key=lambda r: r["tune_utility"])
     res = next(r for r in results if r["name"] == best["model"])
-    out = Path("model")
+    out, weights = Path("model"), Path("models") / res["name"]
+    done = weights / "DONE"
+    if res["fine_tuned"] and not (done.exists() and done.read_text() == stamp(res["run"])):
+        raise SystemExit(f"the trained weights for {res['name']} are not in {weights}; ./model was not touched. "
+                         f"Delete {OUT / res['name']}.json to train it again.")
     shutil.rmtree(out, ignore_errors=True)
     cfg = dict(name=res["name"], kind=res["kind"], policy=best["policy"], tau=best["tau"],
                batch=INFER_BATCH[res["kind"]])
     if res["fine_tuned"]:
-        shutil.copytree(Path("models") / res["name"], out, ignore=shutil.ignore_patterns("DONE"))
+        shutil.copytree(weights, out, ignore=shutil.ignore_patterns("DONE"))
         if res["kind"] == "qwen":
             cfg.update(base=res["base"], adapter=True)
     else:
@@ -147,15 +160,20 @@ def main():
     print({k: len(v) for k, v in lexicons.items()}, "external list:", args.external or "NONE")
 
     wanted = args.only.split(",") if args.only else [s[0] for s in STAGES]
+    split_id = hashlib.sha1(Path("split.csv").read_bytes()).hexdigest()
     results, table = [], []
     for name, kind, source, ft in STAGES:
         path = OUT / f"{name}.json"
-        if path.exists():
-            results.append(json.loads(path.read_text()))
+        run = dict(base=source, settings=ft, limit=args.limit, split=split_id)
+        saved = json.loads(path.read_text()) if path.exists() else None
+        if saved and saved.get("run") == run:
+            print(f"{name}: reusing {path}")
+            results.append(saved)
         elif name in wanted:
             print(f"\n=== {name} ===", flush=True)
             try:
-                res = run_stage(name, kind, source, ft, rows, img_dir, args.limit)
+                res = run_stage(name, kind, source, ft, rows, img_dir, run)
+                res["run"] = run
             except Exception:  # one broken model must not lose the others
                 traceback.print_exc()
                 (OUT / f"{name}.error.txt").write_text(traceback.format_exc())

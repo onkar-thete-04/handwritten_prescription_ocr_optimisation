@@ -139,6 +139,7 @@ The dataset was provided for an assessment and is not redistributed here. Put it
 ```bash
 python tests/test_rx.py
 python tests/test_rl_reward.py
+python tests/test_targets.py
 python src/step0_data_check.py data
 python src/make_split.py data
 python src/build_lexicon.py data/Train_Label.csv

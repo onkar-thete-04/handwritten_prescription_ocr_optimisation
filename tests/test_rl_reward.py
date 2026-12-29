@@ -43,6 +43,8 @@ def attacks():
     check("Napa Nexe Algin", "Napa", "dangerous")       # list several names, truth included
     check("Algin or Alcet", "Napa", "dangerous")
     check("Tab Nexe", "Napa", "dangerous")              # padding around a wrong medicine
+    for joined in ("Nexe/Algin", "Nexe,Algin", "Napa+Nexe", "Napa|Nexe", "Napa;Nexe", "Napa&Nexe"):
+        check(joined, "Napa", "dangerous")              # a list without spaces
     check("Dexter 30", "Dexter 60", "dangerous")        # wrong strength
     check("Dexter", "Dexter 60", "dangerous")           # strength dropped
     check("Dexter 6.0", "Dexter 60", "dangerous")       # a decimal point changes the strength

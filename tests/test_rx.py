@@ -1,10 +1,12 @@
 """Checks for the matching and scoring logic. Run: python tests/test_rx.py"""
+import os
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
+import compare_models
 import predict
 from rx_common import ABSTAIN, Lexicon, decide, key, load_lexicon, outcome, score
 
@@ -61,6 +63,16 @@ with tempfile.TemporaryDirectory() as tmp:
     assert stops(load_lexicon, lexicon_file("d.csv", ""))
     assert stops(load_lexicon, lexicon_file("e.txt", "\n"))
     assert stops(predict.model_dir, str(Path(tmp) / "modle")), "a mistyped --model must not be ignored"
+
+    here = os.getcwd()
+    os.chdir(tmp)  # ./model must survive when the winner's trained weights are gone
+    try:
+        Path("model").mkdir()
+        best = [dict(model="m", lexicon="full", tune_utility=1, policy="gated", tau=.3)]
+        gone = [dict(name="m", kind="trocr", fine_tuned=True, run={})]
+        assert stops(compare_models.export_winner, best, gone) and Path("model").is_dir()
+    finally:
+        os.chdir(here)
 
 s = score({"a": "Napa", "b": "Nexe"}, {"a": "Napa", "b": "Napa"}, ["a", "b"], lex)
 assert (s["exact"], s["dangerous"], s["utility"]) == (.5, .5, -2.0)
