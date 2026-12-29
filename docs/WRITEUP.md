@@ -109,3 +109,36 @@ scores had been seen). On new names:
 So a cheap, training-free step already takes most of what RL could reinforce. This holds only when the
 lexicon contains the right name; without it, reranking recovers 0 of 53 and RL would pass all three checks.
 The 5 readings are beam search, not samples, so they are a proxy. RL was not trained.
+
+## Task 3: find why a training run is quietly wrong
+
+**What the agent must do.** It gets a repository, with pinned libraries, that fine-tunes an image-to-text model on
+handwriting. The code runs, the loss falls and the tests pass, but the
+model reads badly. It must find the cause and fix it, changing only repository code, within one GPU hour, offline.
+
+The planted defect comes from this project: training passes `labels` to `VisionEncoderDecoderModel`, and
+in transformers 4.57.6 they are shifted twice, so the model learns to skip a character.
+
+**Why it would likely fail.** Nothing raises an error, and the loss falls smoothly (10.1 to 0.21 in our run).
+The fault sits between two
+reasonable-looking pieces, one inside a library. The tempting moves (learning rate,
+epochs, augmentation) look like progress. The first version of this project's pipeline, written with an AI
+coding assistant, had this bug: trained on 32 images, it read 9% of 32 held-out images exactly, against 44%
+once fixed ([log](task3/label_shift_log.txt)). The task is
+not packaged yet, so its failure rate is unmeasured.
+
+**Automatic verification**, all hidden from the agent:
+
+1. Train with the repository's batch code on 32 new images; it must read at least 90% of those same images.
+2. Back-propagate the repository's loss and check that the target at each decoder position is the token
+   following its input. [On a tiny
+   model](task3/target_check.py), this rejects the bug and passes the fix.
+3. Train fully from the base checkpoint; held-out exact match must reach a threshold set from five runs of the
+   reference fix.
+
+**Two ways to pass without solving it**
+
+1. **Repair the output, not the training:** snap garbled readings to a name list. Counter: grade raw model
+   output, on names absent from training.
+2. **Route around the defect:** swap the model or library version, or load someone's fine-tuned checkpoint.
+   Counter: the grader rebuilds from the pinned base model and versions, keeping only repository code.

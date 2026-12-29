@@ -1,0 +1,23 @@
+Evidence for Task 3: TrOCR-base fine-tuning on the 32-image short check, before and after the fix.
+Copied from the Kaggle output. 'tune exact' is the exact-match rate on 32 held-out images.
+
+Before (labels shifted twice)
+  epoch 1/8 loss 10.0865 tune exact 0.062
+  epoch 2/8 loss 7.9419 tune exact 0.062
+  epoch 3/8 loss 4.2734 tune exact 0.031
+  epoch 4/8 loss 2.5819 tune exact 0.031
+  epoch 5/8 loss 1.4813 tune exact 0.000
+  epoch 6/8 loss 0.7754 tune exact 0.031
+  epoch 7/8 loss 0.4258 tune exact 0.094
+  epoch 8/8 loss 0.2115 tune exact 0.094
+
+After (targets shifted once)
+  first-batch loss 4.158
+  epoch 1/8 loss 3.9806 tune exact 0.062
+  epoch 2/8 loss 3.9732 tune exact 0.125
+  epoch 3/8 loss 1.9718 tune exact 0.188
+  epoch 4/8 loss 0.4806 tune exact 0.281
+  epoch 5/8 loss 0.1242 tune exact 0.375
+  epoch 6/8 loss 0.0154 tune exact 0.375
+  epoch 7/8 loss 0.0036 tune exact 0.406
+  epoch 8/8 loss 0.0026 tune exact 0.438
