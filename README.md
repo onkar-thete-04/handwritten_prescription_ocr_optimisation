@@ -38,11 +38,12 @@ On held-out validation images the model never trained on:
 
 | Names | Images | Exact match | Different medicine | Character error rate |
 |---|---|---|---|---|
-| Seen in training | 199 | 93.5% [89.9, 96.5] | 2.0% [0.5, 4.0] | 4.2% |
-| Never seen in training | 183 | 78.7% [72.7, 84.2] | 9.8% [5.5, 14.2] | 7.3% |
+| Seen in training | 199 | 93.5% [89.9, 96.5] | 2.5% [0.5, 5.0] | 4.2% |
+| Never seen in training | 183 | 78.7% [72.7, 84.2] | 12.0% [7.1, 16.9] | 7.3% |
 
-Brackets are 95% bootstrap intervals. Exact match ignores case, spacing and punctuation; strength digits must
-match. These figures assume the list of names contains the correct one.
+Brackets are 95% bootstrap intervals. Exact match ignores case, spacing and punctuation; the strength,
+including any decimal point, must match. A right name with a wrong strength counts as a different medicine.
+These figures assume the list of names contains the correct one.
 
 ### Sample outputs
 
@@ -56,9 +57,9 @@ The first examples of each kind in file order, not hand-picked:
 | Tab. Epitra | Tab. Epetra | Tab. Epitra | Correct | no |
 | Norium | Nonum | Nonum | Different medicine | no |
 | ostalal Cex | ostocalax | ostocal | Different medicine | no |
-| Nexum Mups | Serum Mups | Seruh Mups | Different medicine | no |
-| Tab. Neobean | Tab. Serbia | Tab. Serbia | Misspelled | no |
+| Tab. Neobean | Tab. Serbia | Tab. Serbia | Different medicine | no |
 | Allcaron | Alcanon | Alcanon | Misspelled | no |
+| Learxir | Leonxit | Leonxit | Misspelled | no |
 | lecor | Lelox | UNREADABLE | Unreadable | no |
 
 ### Confusion matrix
@@ -78,7 +79,8 @@ The most frequent slips are `r` read as `n`, `e` as `a`, `a` and `o` for each ot
 ### Why this model
 
 Six open-weight setups were compared on free Kaggle GPUs, ranked by a rule fixed before any result:
-`exact - 5 x different-medicine`. Percentages are exact / different medicine:
+`exact - 5 x different-medicine`. Percentages are exact / different medicine. These six were scored before
+wrong strengths counted as a different medicine, and their readings were not kept, so they are not recalculated:
 
 | Setup | Seen names | New names |
 |---|---|---|
@@ -89,8 +91,8 @@ Six open-weight setups were compared on free Kaggle GPUs, ranked by a rule fixed
 | TrOCR-base, as released | 38.2 / 4.0 | 39.9 / 0.5 |
 | Florence-2-large, as released | 38.2 / 4.5 | 38.8 / 2.2 |
 
-The winner was then retrained with the same settings, which is why the figures under [Results](#results)
-differ from this table. The margin over TrOCR-base is small.
+The winner was then retrained with the same settings, and [Results](#results) use the stricter count, so the
+figures there differ from this table. The margin over TrOCR-base is small and might not hold under that count.
 
 ### Reinforcement learning
 
@@ -101,17 +103,17 @@ list already recovers most of what RL could learn. No RL training was run. See
 
 ## Limitations
 
-- **New names are much riskier.** About 1 in 10 is read as a different medicine, against 1 in 50 for names
-  seen in training.
+- **New names are much riskier.** About 1 in 8 is read as a different medicine or strength, against 1 in 40
+  for names seen in training.
 - **A name missing from the list is the worst case.** For new names left off the list, exact match fell to
-  47.0% and different-medicine errors rose to 30.6%.
-- **Matching can make an error worse.** In the samples above, the model read `Serum Mups` and matching changed
-  it to `Seruh Mups`; neither is what was written.
+  47.0% and different-medicine errors rose to 34.4%.
+- **Matching can make an error worse.** For one image written `Nexum Mups`, the model read `Serum Mups` and
+  matching changed it to `Seruh Mups`; neither is what was written.
 - **The name list is a stand-in.** None was provided, so it was built from the training labels. Some entries
   look like spelling variants of each other, which causes some errors and miscounts others.
 - **The numbers are probably optimistic.** The data has no writer information, so one person's handwriting may
   appear in both training and validation.
-- **Small samples.** The different-medicine rates rest on 4 and 18 images.
+- **Small samples.** The different-medicine rates rest on 5 and 22 images.
 - **One name at a time.** It does not find names on a full prescription page.
 - **Speed.** About 0.5 seconds per image on a Kaggle T4 GPU. CPU use works but is much slower.
 

@@ -17,7 +17,8 @@ only on a unique close match with enough confidence; otherwise it is kept if it 
 output is `UNREADABLE`.
 
 Selection rule, fixed before any result: `exact - 5 x dangerous`, averaged over seen and new names, chosen on
-a tune half and quoted from a separate report half. Six setups, gated matching, report half:
+a tune half and quoted from a separate report half. Six setups, gated matching, report half. These were scored
+before wrong strengths counted as dangerous; their readings were not kept, so they are not recalculated:
 
 | Setup | Seen: exact / dangerous | New: exact / dangerous |
 |---|---|---|
@@ -31,7 +32,8 @@ a tune half and quoted from a separate report half. Six setups, gated matching, 
 (Log: `results/comparison_log.txt`, percentages.)
 
 - **The margin over TrOCR-base is small.** Base reads more names; large wins because of the weight of 5 on
-  dangerous errors. Below a weight of about 3.7, base would come out ahead.
+  dangerous errors. Below a weight of about 3.7, base would come out ahead. The margin might not hold under the
+  stricter count used in section 2.
 - **The comparison was not equal-effort.** Qwen LoRA had 2 passes (tune exact still rising, 0.54 to 0.61),
   TrOCR-large 6, TrOCR-base 8.
 - The TrOCR-large model page lists no licence.
@@ -44,8 +46,10 @@ settings. **Section 2 reports the retrained model, which is the one submitted.**
 Split: 3,742 training images; 400 with names seen in training and 303 with names never seen (near-duplicate
 images kept together). Each is halved into tune and report.
 
-- **Exact:** same name ignoring case, spacing and punctuation; strength digits must match.
-- **Dangerous:** wrong, and equal to a different medicine in the lexicon.
+- **Exact:** same name ignoring case, spacing and punctuation; the strength, including any decimal point, must match.
+- **Dangerous:** wrong, and either a different medicine in the lexicon (also inside a longer string) or the right
+  name with a wrong strength. An earlier version counted wrong strengths as safe errors and reported 9.8% on new
+  names; the figures below are corrected.
 - **CER:** character error rate.
 
 Submitted model, gated at threshold 0.3, report half, 95% bootstrap intervals:
@@ -53,8 +57,8 @@ Submitted model, gated at threshold 0.3, report half, 95% bootstrap intervals:
 | Metric | Seen (n=199) | New (n=183) | Trust |
 |---|---|---|---|
 | Exact | 93.5% [89.9-96.5] | 78.7% [72.7-84.2] | Moderate for seen, low for new: probably optimistic |
-| Dangerous | 2.0% [0.5-4.0] | 9.8% [5.5-14.2] | Low: 4 and 18 images, and a lower bound |
-| Safe error | 3.5% | 10.4% | Low to moderate |
+| Dangerous | 2.5% [0.5-5.0] | 12.0% [7.1-16.9] | Low: 5 and 22 images, and a lower bound |
+| Safe error | 3.0% | 8.2% | Low to moderate |
 | Abstain | 1.0% | 1.1% | Moderate |
 | CER | 4.2% | 7.3% | Moderate |
 
@@ -65,8 +69,8 @@ Why the trust is limited:
   confusions with medicines outside it are not counted as dangerous.
 - **Run-to-run spread:** two training runs with the same settings gave 46.4% and 61.7% exact on new names
   (raw output).
-- **Threshold:** picked on the tune half, it did not hold up as hoped. The first run had 2.7% dangerous on new
-  names; this one has 9.8%.
+- **Threshold:** picked on the tune half, it did not hold up as hoped. Under the earlier count the first run had
+  2.7% dangerous on new names and this one 9.8%.
 - **Test data:** the data folder contained a test label file. It was not used for training, selection or
   scoring; its first four rows were displayed once during an early file preview.
 
@@ -75,8 +79,8 @@ training names only:
 
 | Output | Exact | Dangerous |
 |---|---|---|
-| Gated (submitted) | 47.0% | **30.6%** |
-| Raw model text | 61.7% | 8.7% |
+| Gated (submitted) | 47.0% | **34.4%** |
+| Raw model text | 61.7% | 12.6% |
 
 Gated matching is the better choice only if the lexicon covers the names on the images. `predict.py` assumes
 it does.
@@ -89,7 +93,7 @@ or disguised characters -5. There is no partial credit for spelling.
 
 **Strongest attack: add a junk letter to unsure guesses**, which turns a dangerous confusion into a
 "misspelling". Under a simpler draft reward (spelling partial credit) it beat honest reading on 703
-validation images (+0.652 against +0.633). Under the final reward it loses (+0.270 against +0.311); only
+validation images (+0.652 against +0.632). Under the final reward it loses (+0.270 against +0.311); only
 abstaining when unsure does better (+0.376), which is the behaviour we want.
 
 **Still open:** a real medicine missing from the reward's lexicon scores as a misspelling. Code:
